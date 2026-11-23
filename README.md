@@ -249,14 +249,16 @@ with:
   workflows; hecho el 2026-11-23).
 
 alta o mantenimiento de un mac (idempotente: añade repos, rehace `.env`/`.path`, actualiza el toolchain y solo
-recarga un servicio si su plist cambia), como el dueño de homebrew con sudo:
+recarga un servicio si su plist cambia), como el dueño de homebrew, con `ssh -t` para que sudo pida su
+contraseña:
 
 ```bash
-scp platform/tooling/ci/macos-runner.sh mi-mac:/tmp/
 # token solo para los repos que aún no tienen runner en ese mac (caduca en 1 h)
-for r in duckhunt sis carreterinas; do
+(umask 077; for r in duckhunt sis carreterinas; do
   echo "miermontoto/$r $(gh api -X POST repos/miermontoto/$r/actions/runners/registration-token -q .token)"
-done | ssh mi-mac 'bash /tmp/macos-runner.sh --user runner --name mi-mac'
+done > /tmp/repos)
+scp platform/tooling/ci/macos-runner.sh /tmp/repos mi-mac:/tmp/ && rm /tmp/repos
+ssh -t mi-mac 'bash /tmp/macos-runner.sh --user runner --name mi-mac --repos /tmp/repos; rm /tmp/repos /tmp/macos-runner.sh'
 ```
 
 pone homebrew `ruby`, `openjdk@21` y `android-commandlinetools`; para `runner`, cocoapods en `~/.gem` y el
