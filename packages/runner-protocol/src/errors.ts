@@ -20,6 +20,11 @@ export const AGENT_RUN_ERROR_HTTP_STATUS = {
 } as const satisfies Record<AgentRunErrorCode, number>;
 export type AgentRunErrorHttpStatus = (typeof AGENT_RUN_ERROR_HTTP_STATUS)[AgentRunErrorCode];
 
+// de qué tipo es el error de un status (0.47, t#892; opcional y sin capability: el server descarta uno que no conoce).
+// budget = el segmento llegó a su tope de gasto y el daemon lo cortó: no es un fallo del agente ni de la máquina.
+export const RUN_ERROR_KIND = { budget: 'budget' } as const;
+export type RunErrorKind = (typeof RUN_ERROR_KIND)[keyof typeof RUN_ERROR_KIND];
+
 // el error con el que el daemon cierra el segmento de un run cuyo `run.backend` (claim.ts, t#440 P4a) no puede correr
 // (no lo tiene, no lo soporta o su cli no arranca). neutro: nunca cae a claude ni a otro backend.
 export const RUN_BACKEND_UNAVAILABLE_ERROR = 'backend_unavailable';

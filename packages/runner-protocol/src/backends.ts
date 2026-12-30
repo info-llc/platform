@@ -32,7 +32,7 @@ export type RunnerBackend = (typeof RUNNER_BACKEND)[keyof typeof RUNNER_BACKEND]
 
 /** capabilities que solo existen dentro del anuncio de un backend (nunca planas). */
 export const BACKEND_CAPABILITY = {
-  // aplica un tope de tokens a una investigación (el equivalente de seed_budget para quien no reporta usd; P11).
+  // aplica el tope de tokens de una investigación (`limits.budgetTokens` del claim: el seed_budget de quien no da usd; P11).
   seedBudgetTokens: 'seed_budget_tokens',
   // sube su catálogo de slash commands (P4: el catálogo por backend).
   slashCommands: 'slash_commands',

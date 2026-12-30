@@ -26,6 +26,7 @@
 // la prueba de un arreglo medida por la máquina (0.41, fix-proof.ts). lo que se fusiona en local, sin llegar al server (0.44,
 // local-trunk.ts). lo que informa un backend que no es claude (0.45, t#440 P4b): sus tokens y qué cubre su coste (usage.ts), la
 // clase y el nombre propio de sus tools (events.ts), dónde acabó un turno (rewind.ts) y su catálogo slash (slash-commands.ts).
+// el tope de tokens de una investigación (0.47, t#892): `limits` en el claim (claim.ts) y `errorKind` en el status (errors.ts).
 // non-goals por ahora: validación (zod), que cada lado hace con lo suyo.
 
 export * from './agent-credentials.js';

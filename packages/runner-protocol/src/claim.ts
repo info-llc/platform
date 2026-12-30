@@ -210,6 +210,13 @@ export interface LegacyClaimRunner {
   update?: LegacyClaimRunnerUpdate;
 }
 
+/** topes de gasto de un segmento en un backend que da tokens y no usd (0.47, t#892). cuentan lo nuevo: la entrada sin lo
+ *  servido de caché más la salida (usage.ts). el daemon corta el turno al llegar e informa con `errorKind: 'budget'`. */
+export interface LegacyClaimLimits {
+  // entero > 0; si llega sin forma, el claim no vale (un tope que se ignora es gasto sin tope).
+  budgetTokens: number;
+}
+
 /** el claim con trabajo. */
 export interface LegacyClaimBody {
   run: LegacyClaimRun;
@@ -229,6 +236,8 @@ export interface LegacyClaimBody {
   // null desde t#465 P15 (un server anterior mandaba el tope de turnos); null = no pasar el flag.
   maxTurns: number | null;
   maxBudgetUsd: number | null;
+  // solo en una investigación y si el backend del run anuncia BACKEND_CAPABILITY.seedBudgetTokens.
+  limits?: LegacyClaimLimits;
   timeoutMs: number;
   heartbeatMs: number;
   events: LegacyClaimEvents;
