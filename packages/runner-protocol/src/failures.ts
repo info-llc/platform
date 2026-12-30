@@ -2,8 +2,8 @@
 // del entorno en esa máquina (workdir) o solo avisa con lo que hay que hacer (auth, backend). se lee del texto del error
 // del status, el de siempre en todo daemon, así que también clasifica los de máquinas viejas.
 // decisiones: el prefijo de workdir es del propio daemon (legacy.ts del runner, igual en todas sus versiones); los de auth,
-// los del cli de claude vistos en runs reales (no traducidos). un fallo de la tarea (el agente no pudo, timeout, el tope de
-// gasto) no es del entorno y no se clasifica: null.
+// los que da cada cli, sin traducir (claude, en runs reales; codex y opencode, provocados sin sesión o con una falsa). un
+// fallo de la tarea (el agente no pudo, timeout, el tope de gasto) no es del entorno y no se clasifica: null.
 import { RUN_BACKEND_UNAVAILABLE_ERROR } from './errors.js';
 
 // el prefijo del error de un run cuyo directorio de trabajo (su repo) no se pudo preparar.
@@ -22,8 +22,15 @@ export const RUN_FAILURE_KIND = {
 } as const;
 export type RunFailureKind = (typeof RUN_FAILURE_KIND)[keyof typeof RUN_FAILURE_KIND];
 
-// textos del cli de claude cuando la máquina no tiene sesión.
-const AUTH_FAILURE_RE = /failed to authenticate|oauth session expired|invalid api key|please run \/login|not logged in/i;
+// lo que dice cada cli cuando la máquina no tiene sesión.
+const AUTH_FAILURE_RES: readonly RegExp[] = [
+  // claude (y codex exec: «Not logged in»).
+  /failed to authenticate|oauth session expired|invalid api key|please run \/login|not logged in/i,
+  // codex por su app-server (0.177.4): sin sesión o con la clave rechazada, el 401 de la api; caducada, el refresco.
+  /unexpected status 401 unauthorized|(access token|authentication session) could not be refreshed/i,
+  // opencode por acp (2.5.1): el proveedor rechaza la clave. sin ningún login no contesta: no hay texto que leer.
+  /provider authentication required/i,
+];
 // un disco lleno, en el texto de node (ENOSPC) o en el de git en inglés y en español.
 const DISK_FULL_RE = /enospc|no space left on device|no queda espacio/i;
 
@@ -32,7 +39,7 @@ export function classifyRunFailure(error: string | null | undefined): RunFailure
   if (!error) return null;
   if (error.startsWith(RUN_WORKDIR_FAILED_PREFIX)) return RUN_FAILURE_KIND.workdir;
   if (error === RUN_BACKEND_UNAVAILABLE_ERROR) return RUN_FAILURE_KIND.backend;
-  return AUTH_FAILURE_RE.test(error) ? RUN_FAILURE_KIND.auth : null;
+  return AUTH_FAILURE_RES.some((re) => re.test(error)) ? RUN_FAILURE_KIND.auth : null;
 }
 
 /** ¿el fallo de preparar el directorio dice que el disco está lleno? (lo dice el prompt de la reparación). */
