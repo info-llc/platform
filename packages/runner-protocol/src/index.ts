@@ -27,6 +27,7 @@
 // local-trunk.ts). lo que informa un backend que no es claude (0.45, t#440 P4b): sus tokens y qué cubre su coste (usage.ts), la
 // clase y el nombre propio de sus tools (events.ts), dónde acabó un turno (rewind.ts) y su catálogo slash (slash-commands.ts).
 // el tope de tokens de una investigación (0.47, t#892): `limits` en el claim (claim.ts) y `errorKind` en el status (errors.ts).
+// los worktrees que el gc no borra solo y el cambio que borra uno (0.48, t#1045): worktrees.ts.
 // non-goals por ahora: validación (zod), que cada lado hace con lo suyo.
 
 export * from './agent-credentials.js';
@@ -56,3 +57,4 @@ export * from './toolset.js';
 export * from './usage.js';
 export * from './usage-limits.js';
 export * from './v0.js';
+export * from './worktrees.js';
